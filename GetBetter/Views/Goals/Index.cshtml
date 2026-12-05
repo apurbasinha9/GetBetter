@@ -3,100 +3,109 @@
 @{
     ViewData["Title"] = "Your Goals";
 }
-<div class="d-flex justify-content-between align-items-center mb-3">
-    <h1>@ViewData["Title"]</h1>
-    <a asp-action="Create" class="btn btn-primary">Add Goal</a>
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h1 class="h3 mb-0">Your Goals</h1>
+    <a asp-action="Create" class="btn btn-primary">+ Add Goal</a>
 </div>
 
 @if (!Model.Any())
 {
-    <p>No goals yet. <a asp-action="Create">Create your first one</a>.</p>
+    <div class="card">
+        <div class="card-body text-center py-5">
+            <p class="text-muted mb-3">No goals yet.</p>
+            <a asp-action="Create" class="btn btn-primary">Create your first goal</a>
+        </div>
+    </div>
 }
 else
 {
     @foreach (var category in Model.GroupBy(g => g.Category))
     {
-        <h4 class="mt-4">@category.Key</h4>
-        @foreach (var goal in category)
-        {
-            var percent = goal.TargetValue == 0
-                ? 0
-                : Math.Min(100, Math.Max(0, (double)(goal.CurrentValue / goal.TargetValue * 100)));
+        <div class="category-heading mb-2 mt-4">@category.Key</div>
+        <div class="row g-3 mb-2">
+            @foreach (var goal in category)
+            {
+                var percent = goal.TargetValue == 0
+                    ? 0
+                    : Math.Min(100, Math.Max(0, (double)(goal.CurrentValue / goal.TargetValue * 100)));
 
-            <div class="card mb-3">
-                <div class="card-body">
-                    <div class="d-flex justify-content-between">
-                        <h5 class="card-title">@goal.Name</h5>
-                        <div>
-                            <a asp-action="Edit" asp-route-id="@goal.Id" class="btn btn-sm btn-outline-secondary">Edit</a>
-                            <form asp-action="Delete" asp-route-id="@goal.Id" method="post" class="d-inline">
-                                <button type="submit" class="btn btn-sm btn-outline-danger" onclick="return confirm('Delete this goal?');">Delete</button>
+                <div class="col-12 col-md-6">
+                    <div class="card h-100">
+                        <div class="card-body">
+                            <div class="d-flex justify-content-between align-items-start mb-2">
+                                <h5 class="card-title mb-0">@goal.Name</h5>
+                                <div class="d-flex gap-1">
+                                    <a asp-action="Edit" asp-route-id="@goal.Id" class="btn btn-sm btn-outline-secondary">Edit</a>
+                                    <form asp-action="Delete" asp-route-id="@goal.Id" method="post">
+                                        <button type="submit" class="btn btn-sm btn-outline-danger" onclick="return confirm('Delete this goal?');">Delete</button>
+                                    </form>
+                                </div>
+                            </div>
+                            <p class="text-muted small mb-2">@goal.CurrentValue @goal.Unit of @goal.TargetValue @goal.Unit</p>
+                            <div class="progress mb-3" style="height: 1.25rem;">
+                                <div class="progress-bar" role="progressbar" style="width: @percent.ToString("0.#")%;">
+                                    @percent.ToString("0.#")%
+                                </div>
+                            </div>
+                            <form asp-action="LogProgress" method="post" class="row g-2 align-items-center mb-3">
+                                <input type="hidden" name="goalId" value="@goal.Id"/>
+                                <div class="col-7 col-sm-auto flex-grow-1">
+                                    <input type="number" step="0.01" name="value" class="form-control form-control-sm" value="@goal.CurrentValue" required/>
+                                </div>
+                                <div class="col-auto">
+                                    <button type="submit" class="btn btn-sm btn-success">Log progress</button>
+                                </div>
                             </form>
-                        </div>
-                    </div>
-                    <p class="text-muted mb-1">@goal.CurrentValue @goal.Unit of @goal.TargetValue @goal.Unit</p>
-                    <div class="progress mb-3" style="height: 1.5rem;">
-                        <div class="progress-bar" role="progressbar" style="width: @percent.ToString("0.#")%;">
-                            @percent.ToString("0.#")%
-                        </div>
-                    </div>
-                    <form asp-action="LogProgress" method="post" class="row g-2 align-items-center mb-3">
-                        <input type="hidden" name="goalId" value="@goal.Id"/>
-                        <div class="col-auto">
-                            <input type="number" step="0.01" name="value" class="form-control form-control-sm" value="@goal.CurrentValue" required/>
-                        </div>
-                        <div class="col-auto">
-                            <button type="submit" class="btn btn-sm btn-success">Log progress</button>
-                        </div>
-                    </form>
 
-                    @if (goal.Reminders.Any())
-                    {
-                        <ul class="list-unstyled small mb-2">
-                            @foreach (var reminder in goal.Reminders.OrderBy(r => r.TimeOfDay))
+                            @if (goal.Reminders.Any())
                             {
-                                <li class="d-flex align-items-center gap-2 mb-1">
-                                    <span class="badge @(reminder.IsActive ? "bg-info" : "bg-secondary")">
-                                        @(reminder.Frequency == ReminderFrequency.Daily
-                                            ? $"Daily at {reminder.TimeOfDay:HH:mm}"
-                                            : $"{reminder.DueDate:yyyy-MM-dd} at {reminder.TimeOfDay:HH:mm}")
-                                    </span>
-                                    <form asp-controller="Reminders" asp-action="Toggle" asp-route-id="@reminder.Id" method="post" class="d-inline">
-                                        <button type="submit" class="btn btn-sm btn-outline-secondary py-0 px-1">
-                                            @(reminder.IsActive ? "Pause" : "Resume")
-                                        </button>
-                                    </form>
-                                    <form asp-controller="Reminders" asp-action="Delete" asp-route-id="@reminder.Id" method="post" class="d-inline">
-                                        <button type="submit" class="btn btn-sm btn-outline-danger py-0 px-1">Remove</button>
-                                    </form>
-                                </li>
+                                <ul class="list-unstyled small mb-2">
+                                    @foreach (var reminder in goal.Reminders.OrderBy(r => r.TimeOfDay))
+                                    {
+                                        <li class="d-flex flex-wrap align-items-center gap-2 mb-1">
+                                            <span class="badge @(reminder.IsActive ? "bg-info" : "bg-secondary")">
+                                                @(reminder.Frequency == ReminderFrequency.Daily
+                                                    ? $"Daily at {reminder.TimeOfDay:HH:mm}"
+                                                    : $"{reminder.DueDate:yyyy-MM-dd} at {reminder.TimeOfDay:HH:mm}")
+                                            </span>
+                                            <form asp-controller="Reminders" asp-action="Toggle" asp-route-id="@reminder.Id" method="post">
+                                                <button type="submit" class="btn btn-sm btn-outline-secondary py-0 px-1">
+                                                    @(reminder.IsActive ? "Pause" : "Resume")
+                                                </button>
+                                            </form>
+                                            <form asp-controller="Reminders" asp-action="Delete" asp-route-id="@reminder.Id" method="post">
+                                                <button type="submit" class="btn btn-sm btn-outline-danger py-0 px-1">Remove</button>
+                                            </form>
+                                        </li>
+                                    }
+                                </ul>
                             }
-                        </ul>
-                    }
 
-                    <details>
-                        <summary class="small text-muted">Add reminder</summary>
-                        <form asp-controller="Reminders" asp-action="Create" method="post" class="row g-2 align-items-center mt-2">
-                            <input type="hidden" name="GoalId" value="@goal.Id"/>
-                            <div class="col-auto">
-                                <select name="Frequency" class="form-select form-select-sm">
-                                    <option value="@((int)ReminderFrequency.Daily)">Daily</option>
-                                    <option value="@((int)ReminderFrequency.OneTime)">One-time</option>
-                                </select>
-                            </div>
-                            <div class="col-auto">
-                                <input type="time" name="TimeOfDay" class="form-control form-control-sm" required/>
-                            </div>
-                            <div class="col-auto">
-                                <input type="date" name="DueDate" class="form-control form-control-sm" placeholder="Due date (one-time only)"/>
-                            </div>
-                            <div class="col-auto">
-                                <button type="submit" class="btn btn-sm btn-outline-primary">Add</button>
-                            </div>
-                        </form>
-                    </details>
+                            <details>
+                                <summary class="small text-muted">Add reminder</summary>
+                                <form asp-controller="Reminders" asp-action="Create" method="post" class="row g-2 align-items-center mt-2">
+                                    <input type="hidden" name="GoalId" value="@goal.Id"/>
+                                    <div class="col-auto">
+                                        <select name="Frequency" class="form-select form-select-sm">
+                                            <option value="@((int)ReminderFrequency.Daily)">Daily</option>
+                                            <option value="@((int)ReminderFrequency.OneTime)">One-time</option>
+                                        </select>
+                                    </div>
+                                    <div class="col-auto">
+                                        <input type="time" name="TimeOfDay" class="form-control form-control-sm" required/>
+                                    </div>
+                                    <div class="col-auto">
+                                        <input type="date" name="DueDate" class="form-control form-control-sm" placeholder="Due date"/>
+                                    </div>
+                                    <div class="col-auto">
+                                        <button type="submit" class="btn btn-sm btn-outline-primary">Add</button>
+                                    </div>
+                                </form>
+                            </details>
+                        </div>
+                    </div>
                 </div>
-            </div>
-        }
+            }
+        </div>
     }
 }
