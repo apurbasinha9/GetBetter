@@ -16,6 +16,7 @@ public class GoalsController(ApplicationDbContext db, UserManager<ApplicationUse
     public async Task<IActionResult> Index()
     {
         var goals = await db.Goals
+            .Include(g => g.Reminders)
             .Where(g => g.UserId == CurrentUserId)
             .OrderBy(g => g.Category)
             .ThenBy(g => g.Name)
