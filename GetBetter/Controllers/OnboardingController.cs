@@ -75,8 +75,7 @@ public class OnboardingController(ApplicationDbContext db, UserManager<Applicati
             Entries = categories.Select(c => new OnboardingGoalEntry
             {
                 Category = c,
-                DefaultName = CategoryInfo[c].DefaultName,
-                DefaultUnit = CategoryInfo[c].DefaultUnit
+                DefaultName = CategoryInfo[c].DefaultName
             }).ToList()
         };
 
@@ -95,20 +94,15 @@ public class OnboardingController(ApplicationDbContext db, UserManager<Applicati
 
         foreach (var entry in model.Entries)
         {
-            if (entry.TargetValue is not > 0)
-            {
-                continue;
-            }
-
             db.Goals.Add(new Goal
             {
                 UserId = user.Id,
                 Category = entry.Category,
-                Name = string.IsNullOrWhiteSpace(entry.Name) ? entry.DefaultName : entry.Name,
-                Unit = string.IsNullOrWhiteSpace(entry.Unit) ? entry.DefaultUnit : entry.Unit,
-                TargetValue = entry.TargetValue.Value,
+                Name = CategoryInfo[entry.Category].DefaultName,
+                Unit = CategoryInfo[entry.Category].DefaultUnit,
+                TargetValue = 0,
                 CurrentValue = 0,
-                StartDate = entry.StartDate ?? DateOnly.FromDateTime(DateTime.UtcNow),
+                StartDate = DateOnly.FromDateTime(DateTime.UtcNow),
                 TargetDate = entry.TargetDate,
                 CreatedAt = DateTime.UtcNow
             });

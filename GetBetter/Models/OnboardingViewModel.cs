@@ -23,12 +23,6 @@ public class OnboardingGoalEntry
 {
     public GoalCategory Category { get; set; }
     public string DefaultName { get; set; } = null!;
-    public string DefaultUnit { get; set; } = null!;
 
-    public string? Name { get; set; }
-    public string? Unit { get; set; }
-    public decimal? TargetValue { get; set; }
-
-    public DateOnly? StartDate { get; set; }
     public DateOnly? TargetDate { get; set; }
 }

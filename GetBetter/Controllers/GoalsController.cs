@@ -13,7 +13,7 @@ public class GoalsController(ApplicationDbContext db, UserManager<ApplicationUse
 {
     private string CurrentUserId => userManager.GetUserId(User)!;
 
-    public async Task<IActionResult> Index()
+    public async Task<IActionResult> Index(int? id)
     {
         var goals = await db.Goals
             .Include(g => g.Reminders)
@@ -22,7 +22,13 @@ public class GoalsController(ApplicationDbContext db, UserManager<ApplicationUse
             .ThenBy(g => g.Name)
             .ToListAsync();
 
-        return View(goals);
+        var model = new GoalsDashboardViewModel
+        {
+            AllGoals = goals,
+            SelectedGoal = id.HasValue ? goals.FirstOrDefault(g => g.Id == id.Value) : null
+        };
+
+        return View(model);
     }
 
     [HttpGet]
@@ -56,7 +62,7 @@ public class GoalsController(ApplicationDbContext db, UserManager<ApplicationUse
         db.Goals.Add(goal);
         await db.SaveChangesAsync();
 
-        return RedirectToAction(nameof(Index));
+        return RedirectToAction(nameof(Index), new { id = goal.Id });
     }
 
     [HttpGet]
@@ -108,7 +114,7 @@ public class GoalsController(ApplicationDbContext db, UserManager<ApplicationUse
 
         await db.SaveChangesAsync();
 
-        return RedirectToAction(nameof(Index));
+        return RedirectToAction(nameof(Index), new { id = goal.Id });
     }
 
     [HttpPost]
@@ -148,7 +154,7 @@ public class GoalsController(ApplicationDbContext db, UserManager<ApplicationUse
 
         await db.SaveChangesAsync();
 
-        return RedirectToAction(nameof(Index));
+        return RedirectToAction(nameof(Index), new { id = goal.Id });
     }
 
     [HttpPost]
@@ -178,6 +184,6 @@ public class GoalsController(ApplicationDbContext db, UserManager<ApplicationUse
 
         await db.SaveChangesAsync();
 
-        return RedirectToAction(nameof(Index));
+        return RedirectToAction(nameof(Index), new { id = goal.Id });
     }
 }

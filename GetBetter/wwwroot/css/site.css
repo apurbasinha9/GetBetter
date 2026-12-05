@@ -52,7 +52,7 @@ body {
 }
 
 .container {
-  max-width: 1000px;
+  max-width: 1100px;
 }
 
 .card {
@@ -151,6 +151,35 @@ body {
   text-transform: uppercase;
   letter-spacing: 0.06em;
   color: var(--color-text-muted);
+}
+
+.goal-sidebar {
+  width: 100%;
+}
+
+@media (min-width: 768px) {
+  .goal-sidebar {
+    width: 220px;
+  }
+}
+
+.goal-nav-link {
+  display: block;
+  padding: 0.5rem 0.75rem;
+  border-radius: 0.5rem;
+  color: var(--color-text-muted) !important;
+  text-decoration: none !important;
+}
+
+.goal-nav-link:hover {
+  background-color: var(--color-surface-2);
+  color: var(--color-text) !important;
+}
+
+.goal-nav-link.active {
+  background-color: var(--color-surface-2);
+  color: var(--color-accent) !important;
+  font-weight: 600;
 }
 
 a {
