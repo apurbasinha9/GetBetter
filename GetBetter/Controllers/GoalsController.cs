@@ -242,4 +242,31 @@ public class GoalsController(ApplicationDbContext db, UserManager<ApplicationUse
 
         return RedirectToAction(nameof(Index), new { id = goalId });
     }
+
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> EditDebtAccount(int id, int goalId, string bankName, decimal amount, decimal? interestRate)
+    {
+        var goal = await db.Goals
+            .Include(g => g.DebtAccounts)
+            .FirstOrDefaultAsync(g => g.Id == goalId && g.UserId == CurrentUserId && g.Category == GoalCategory.Debt);
+
+        if (goal is null)
+        {
+            return NotFound();
+        }
+
+        var account = goal.DebtAccounts.FirstOrDefault(d => d.Id == id);
+        if (account is not null && !string.IsNullOrWhiteSpace(bankName) && amount > 0)
+        {
+            account.BankName = bankName.Trim();
+            account.Amount = amount;
+            account.InterestRate = interestRate;
+
+            goal.CurrentValue = goal.DebtAccounts.Sum(d => d.Amount);
+            await db.SaveChangesAsync();
+        }
+
+        return RedirectToAction(nameof(Index), new { id = goalId });
+    }
 }
