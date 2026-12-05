@@ -7,13 +7,11 @@
 
 <div class="dashboard-shell d-flex flex-column flex-md-row">
     <div class="dashboard-sidebar flex-shrink-0">
-        <div class="mb-3">
-            <h1 class="h5 mb-0">Your Goals</h1>
-        </div>
+        <div class="sidebar-title">Your goals</div>
 
         @if (!Model.AllGoals.Any())
         {
-            <p class="text-muted small">No goals yet.</p>
+            <p class="text-muted small px-4">Nothing set up yet.</p>
         }
         else
         {
@@ -32,7 +30,7 @@
         @if (Model.SelectedGoal is null)
         {
             <div class="d-flex align-items-center justify-content-center text-muted h-100" style="min-height: 320px;">
-                No information available.
+                Choose a goal on the left to see its details.
             </div>
         }
         else
@@ -47,31 +45,35 @@
                 ? 0
                 : Math.Min(100, Math.Max(0, displayValue / (double)goal.TargetValue * 100));
 
-            <div class="d-flex justify-content-between align-items-start mb-2">
+            <div class="d-flex justify-content-between align-items-start mb-1">
                 <div>
-                    <div class="category-heading mb-1">@goal.Category.DisplayName()</div>
-                    <h4 class="mb-0">@goal.Name</h4>
+                    <div class="text-muted small">@goal.Category.DisplayName()</div>
+                    <h1 class="h3 mb-0">@goal.Name</h1>
                 </div>
                 <div class="d-flex gap-1">
                     <a asp-action="Edit" asp-route-id="@goal.Id" class="btn btn-sm btn-outline-secondary">Edit</a>
                     <form asp-action="Delete" asp-route-id="@goal.Id" method="post">
-                        <button type="submit" class="btn btn-sm btn-outline-danger" onclick="return confirm('Delete this goal?');">Delete</button>
+                        <button type="submit" class="btn btn-sm btn-outline-danger" onclick="return confirm('Delete this goal? This cannot be undone.');">Delete</button>
                     </form>
                 </div>
             </div>
 
             @if (goal.TargetDate.HasValue)
             {
-                <p class="text-muted small mb-1">
-                    @(goal.StartDate?.ToString("MMM d, yyyy")) &rarr; @goal.TargetDate.Value.ToString("MMM d, yyyy")
+                <p class="text-muted small mb-3">
+                    @(goal.StartDate?.ToString("MMM d, yyyy")) to @goal.TargetDate.Value.ToString("MMM d, yyyy")
                 </p>
+            }
+            else
+            {
+                <div class="mb-3"></div>
             }
 
             @if (isDebt)
             {
-                <div class="mb-4 mt-2">
+                <div class="mb-4">
                     <div class="text-muted small">Total debt</div>
-                    <div class="display-6 fw-bold">@goal.DebtAccounts.Sum(d => d.Amount).ToString("C0")</div>
+                    <div class="numeral" style="font-size: 2.75rem; color: var(--debt);">@goal.DebtAccounts.Sum(d => d.Amount).ToString("C0")</div>
                 </div>
 
                 <form asp-action="AddDebtAccount" method="post" class="row g-2 align-items-end mb-4">
@@ -111,72 +113,67 @@
 
                 @if (goal.DebtAccounts.Any())
                 {
-                    <div class="d-flex flex-column gap-2">
+                    <div class="mb-3">
                         @foreach (var account in goal.DebtAccounts.OrderByDescending(d => d.InterestRate ?? 0))
                         {
-                            var aprSuffix = account.InterestRate.HasValue
-                                ? $" · {account.InterestRate.Value.ToString("0.##")}% APR"
-                                : "";
-
-                            <div class="border rounded p-2 px-3">
-                                <div class="d-flex justify-content-between align-items-center">
-                                    <div>
-                                        <div class="fw-semibold">@account.BankName</div>
-                                        <div class="text-muted small">@account.Amount.ToString("C")@aprSuffix</div>
-                                    </div>
+                            <div class="ledger-row">
+                                <div class="flex-grow-1">
+                                    <div class="fw-semibold">@account.BankName</div>
+                                    @if (account.InterestRate.HasValue)
+                                    {
+                                        <div class="text-muted small">@(account.InterestRate.Value.ToString("0.##"))% APR</div>
+                                    }
+                                </div>
+                                <div class="d-flex align-items-center gap-3">
+                                    <div class="ledger-figure debt fs-5">@account.Amount.ToString("C")</div>
                                     <form asp-action="RemoveDebtAccount" method="post">
                                         <input type="hidden" name="goalId" value="@goal.Id"/>
                                         <input type="hidden" name="id" value="@account.Id"/>
-                                        <button type="submit" class="btn btn-sm btn-outline-danger">Remove</button>
+                                        <button type="submit" class="btn btn-sm btn-link text-decoration-none p-0" style="color: var(--debt);">Remove</button>
                                     </form>
                                 </div>
-                                <details class="mt-2">
-                                    <summary class="small text-muted">Edit</summary>
-                                    <form asp-action="EditDebtAccount" method="post" class="row g-2 align-items-end mt-2">
-                                        <input type="hidden" name="goalId" value="@goal.Id"/>
-                                        <input type="hidden" name="id" value="@account.Id"/>
-                                        <div class="col-12 col-sm-4">
-                                            <input type="text" name="bankName" class="form-control form-control-sm" list="canadianBanks" value="@account.BankName" required/>
-                                        </div>
-                                        <div class="col-6 col-sm-3">
-                                            <input type="number" step="0.01" min="0.01" name="amount" class="form-control form-control-sm" value="@account.Amount" required/>
-                                        </div>
-                                        <div class="col-6 col-sm-3">
-                                            <input type="number" step="0.01" min="0" name="interestRate" class="form-control form-control-sm" value="@account.InterestRate"/>
-                                        </div>
-                                        <div class="col-12 col-sm-2">
-                                            <button type="submit" class="btn btn-sm btn-primary w-100">Save</button>
-                                        </div>
-                                    </form>
-                                </details>
                             </div>
+                            <details class="mb-2">
+                                <summary class="small text-muted">Edit @account.BankName</summary>
+                                <form asp-action="EditDebtAccount" method="post" class="row g-2 align-items-end mt-2">
+                                    <input type="hidden" name="goalId" value="@goal.Id"/>
+                                    <input type="hidden" name="id" value="@account.Id"/>
+                                    <div class="col-12 col-sm-4">
+                                        <input type="text" name="bankName" class="form-control form-control-sm" list="canadianBanks" value="@account.BankName" required/>
+                                    </div>
+                                    <div class="col-6 col-sm-3">
+                                        <input type="number" step="0.01" min="0.01" name="amount" class="form-control form-control-sm" value="@account.Amount" required/>
+                                    </div>
+                                    <div class="col-6 col-sm-3">
+                                        <input type="number" step="0.01" min="0" name="interestRate" class="form-control form-control-sm" value="@account.InterestRate"/>
+                                    </div>
+                                    <div class="col-12 col-sm-2">
+                                        <button type="submit" class="btn btn-sm btn-primary w-100">Save</button>
+                                    </div>
+                                </form>
+                            </details>
                         }
                     </div>
                 }
                 else
                 {
-                    <p class="text-muted small">No debts added yet.</p>
+                    <p class="text-muted small">Nothing logged yet. Add a bank above to get started.</p>
                 }
             }
             else if (goal.TargetValue == 0)
             {
-                <p class="text-muted mt-3">No information available. <a asp-action="Edit" asp-route-id="@goal.Id">Set a target</a> to start tracking.</p>
+                <p class="text-muted">No target set yet. <a asp-action="Edit" asp-route-id="@goal.Id">Add one</a> to start tracking.</p>
             }
             else
             {
-                if (isBadHabit)
-                {
-                    <p class="text-muted small mb-2">@displayValue @goal.Unit of @goal.TargetValue @goal.Unit</p>
-                }
-                else
-                {
-                    <p class="text-muted small mb-2">@goal.CurrentValue @goal.Unit of @goal.TargetValue @goal.Unit</p>
-                }
-                <div class="progress mb-3" style="height: 1.25rem;">
-                    <div class="progress-bar" role="progressbar" style="width: @percent.ToString("0.#")%;">
-                        @percent.ToString("0.#")%
-                    </div>
+                <div class="d-flex align-items-baseline gap-2 mb-2">
+                    <span class="numeral" style="font-size: 2.25rem;">@(isBadHabit ? displayValue.ToString("0.##") : goal.CurrentValue.ToString("0.##"))</span>
+                    <span class="text-muted">of @goal.TargetValue.ToString("0.##") @goal.Unit</span>
                 </div>
+                <div class="progress mb-1">
+                    <div class="progress-bar" role="progressbar" style="width: @percent.ToString("0.#")%;"></div>
+                </div>
+                <p class="text-muted small mb-3">@percent.ToString("0.#")% there</p>
 
                 if (isBadHabit)
                 {
@@ -206,10 +203,10 @@
 
             @if (goal.Reminders.Any())
             {
-                <ul class="list-unstyled small mb-2">
+                <div class="mb-2">
                     @foreach (var reminder in goal.Reminders.OrderBy(r => r.TimeOfDay))
                     {
-                        <li class="d-flex flex-wrap align-items-center gap-2 mb-1">
+                        <div class="d-flex flex-wrap align-items-center gap-2 mb-1">
                             <span class="badge @(reminder.IsActive ? "bg-info" : "bg-secondary")">
                                 @(reminder.Frequency == ReminderFrequency.Daily
                                     ? $"Daily at {reminder.TimeOfDay:HH:mm}"
@@ -223,9 +220,9 @@
                             <form asp-controller="Reminders" asp-action="Delete" asp-route-id="@reminder.Id" method="post">
                                 <button type="submit" class="btn btn-sm btn-outline-danger py-0 px-1">Remove</button>
                             </form>
-                        </li>
+                        </div>
                     }
-                </ul>
+                </div>
             }
 
             <details>
