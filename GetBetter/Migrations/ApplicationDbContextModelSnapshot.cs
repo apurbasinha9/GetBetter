@@ -89,6 +89,39 @@ namespace GetBetter.Migrations
                     b.ToTable("AspNetUsers", (string)null);
                 });
 
+            modelBuilder.Entity("GetBetter.Models.Domain.DebtAccount", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<decimal>("Amount")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("numeric(18,2)");
+
+                    b.Property<string>("BankName")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<int>("GoalId")
+                        .HasColumnType("integer");
+
+                    b.Property<decimal?>("InterestRate")
+                        .HasPrecision(5, 2)
+                        .HasColumnType("numeric(5,2)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("GoalId");
+
+                    b.ToTable("DebtAccounts");
+                });
+
             modelBuilder.Entity("GetBetter.Models.Domain.Goal", b =>
                 {
                     b.Property<int>("Id")
@@ -329,6 +362,17 @@ namespace GetBetter.Migrations
                     b.ToTable("AspNetUserTokens", (string)null);
                 });
 
+            modelBuilder.Entity("GetBetter.Models.Domain.DebtAccount", b =>
+                {
+                    b.HasOne("GetBetter.Models.Domain.Goal", "Goal")
+                        .WithMany("DebtAccounts")
+                        .HasForeignKey("GoalId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Goal");
+                });
+
             modelBuilder.Entity("GetBetter.Models.Domain.Goal", b =>
                 {
                     b.HasOne("GetBetter.Models.ApplicationUser", "User")
@@ -420,6 +464,8 @@ namespace GetBetter.Migrations
 
             modelBuilder.Entity("GetBetter.Models.Domain.Goal", b =>
                 {
+                    b.Navigation("DebtAccounts");
+
                     b.Navigation("ProgressEntries");
 
                     b.Navigation("Reminders");

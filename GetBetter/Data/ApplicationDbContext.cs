@@ -11,6 +11,7 @@ public class ApplicationDbContext(DbContextOptions<ApplicationDbContext> options
     public DbSet<Goal> Goals => Set<Goal>();
     public DbSet<ProgressEntry> ProgressEntries => Set<ProgressEntry>();
     public DbSet<Reminder> Reminders => Set<Reminder>();
+    public DbSet<DebtAccount> DebtAccounts => Set<DebtAccount>();
 
     protected override void OnModelCreating(ModelBuilder builder)
     {
@@ -42,6 +43,17 @@ public class ApplicationDbContext(DbContextOptions<ApplicationDbContext> options
             entity.HasOne(r => r.Goal)
                 .WithMany(g => g.Reminders)
                 .HasForeignKey(r => r.GoalId)
+                .OnDelete(DeleteBehavior.Cascade);
+        });
+
+        builder.Entity<DebtAccount>(entity =>
+        {
+            entity.Property(d => d.Amount).HasPrecision(18, 2);
+            entity.Property(d => d.InterestRate).HasPrecision(5, 2);
+
+            entity.HasOne(d => d.Goal)
+                .WithMany(g => g.DebtAccounts)
+                .HasForeignKey(d => d.GoalId)
                 .OnDelete(DeleteBehavior.Cascade);
         });
     }

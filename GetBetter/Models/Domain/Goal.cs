@@ -26,4 +26,5 @@ public class Goal
 
     public ICollection<ProgressEntry> ProgressEntries { get; set; } = new List<ProgressEntry>();
     public ICollection<Reminder> Reminders { get; set; } = new List<Reminder>();
+    public ICollection<DebtAccount> DebtAccounts { get; set; } = new List<DebtAccount>();
 }

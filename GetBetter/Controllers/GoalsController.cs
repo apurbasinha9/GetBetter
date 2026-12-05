@@ -17,6 +17,7 @@ public class GoalsController(ApplicationDbContext db, UserManager<ApplicationUse
     {
         var goals = await db.Goals
             .Include(g => g.Reminders)
+            .Include(g => g.DebtAccounts)
             .Where(g => g.UserId == CurrentUserId)
             .OrderBy(g => g.Category)
             .ThenBy(g => g.Name)
@@ -185,5 +186,60 @@ public class GoalsController(ApplicationDbContext db, UserManager<ApplicationUse
         await db.SaveChangesAsync();
 
         return RedirectToAction(nameof(Index), new { id = goal.Id });
+    }
+
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> AddDebtAccount(int goalId, string bankName, decimal amount, decimal? interestRate)
+    {
+        var goal = await db.Goals
+            .Include(g => g.DebtAccounts)
+            .FirstOrDefaultAsync(g => g.Id == goalId && g.UserId == CurrentUserId && g.Category == GoalCategory.Debt);
+
+        if (goal is null)
+        {
+            return NotFound();
+        }
+
+        if (!string.IsNullOrWhiteSpace(bankName) && amount > 0)
+        {
+            goal.DebtAccounts.Add(new DebtAccount
+            {
+                BankName = bankName.Trim(),
+                Amount = amount,
+                InterestRate = interestRate,
+                CreatedAt = DateTime.UtcNow
+            });
+
+            goal.CurrentValue = goal.DebtAccounts.Sum(d => d.Amount);
+            await db.SaveChangesAsync();
+        }
+
+        return RedirectToAction(nameof(Index), new { id = goalId });
+    }
+
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> RemoveDebtAccount(int id, int goalId)
+    {
+        var goal = await db.Goals
+            .Include(g => g.DebtAccounts)
+            .FirstOrDefaultAsync(g => g.Id == goalId && g.UserId == CurrentUserId && g.Category == GoalCategory.Debt);
+
+        if (goal is null)
+        {
+            return NotFound();
+        }
+
+        var account = goal.DebtAccounts.FirstOrDefault(d => d.Id == id);
+        if (account is not null)
+        {
+            goal.DebtAccounts.Remove(account);
+            db.DebtAccounts.Remove(account);
+            goal.CurrentValue = goal.DebtAccounts.Sum(d => d.Amount);
+            await db.SaveChangesAsync();
+        }
+
+        return RedirectToAction(nameof(Index), new { id = goalId });
     }
 }
