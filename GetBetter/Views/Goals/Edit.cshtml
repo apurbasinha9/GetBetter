@@ -32,6 +32,16 @@
                 <input asp-for="TargetValue" class="form-control"/>
                 <span asp-validation-for="TargetValue" class="text-danger small"></span>
             </div>
+            <div class="row g-2 mb-3">
+                <div class="col-6">
+                    <label asp-for="StartDate" class="form-label"></label>
+                    <input asp-for="StartDate" type="date" class="form-control"/>
+                </div>
+                <div class="col-6">
+                    <label asp-for="TargetDate" class="form-label"></label>
+                    <input asp-for="TargetDate" type="date" class="form-control"/>
+                </div>
+            </div>
             <div class="d-flex gap-2">
                 <button type="submit" class="btn btn-primary">Save</button>
                 <a asp-action="Index" class="btn btn-link text-muted">Cancel</a>

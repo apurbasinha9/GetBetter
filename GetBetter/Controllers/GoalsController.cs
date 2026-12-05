@@ -28,7 +28,7 @@ public class GoalsController(ApplicationDbContext db, UserManager<ApplicationUse
     [HttpGet]
     public IActionResult Create()
     {
-        return View(new GoalViewModel());
+        return View(new GoalViewModel { StartDate = DateOnly.FromDateTime(DateTime.UtcNow) });
     }
 
     [HttpPost]
@@ -48,6 +48,8 @@ public class GoalsController(ApplicationDbContext db, UserManager<ApplicationUse
             Unit = model.Unit,
             TargetValue = model.TargetValue,
             CurrentValue = model.CurrentValue,
+            StartDate = model.StartDate ?? DateOnly.FromDateTime(DateTime.UtcNow),
+            TargetDate = model.TargetDate,
             CreatedAt = DateTime.UtcNow
         };
 
@@ -73,7 +75,9 @@ public class GoalsController(ApplicationDbContext db, UserManager<ApplicationUse
             Name = goal.Name,
             Unit = goal.Unit,
             TargetValue = goal.TargetValue,
-            CurrentValue = goal.CurrentValue
+            CurrentValue = goal.CurrentValue,
+            StartDate = goal.StartDate,
+            TargetDate = goal.TargetDate
         };
 
         return View(model);
@@ -99,6 +103,8 @@ public class GoalsController(ApplicationDbContext db, UserManager<ApplicationUse
         goal.Unit = model.Unit;
         goal.TargetValue = model.TargetValue;
         goal.CurrentValue = model.CurrentValue;
+        goal.StartDate = model.StartDate;
+        goal.TargetDate = model.TargetDate;
 
         await db.SaveChangesAsync();
 
@@ -139,6 +145,36 @@ public class GoalsController(ApplicationDbContext db, UserManager<ApplicationUse
             RecordedAt = DateTime.UtcNow,
             Note = note
         });
+
+        await db.SaveChangesAsync();
+
+        return RedirectToAction(nameof(Index));
+    }
+
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> LogRelapse(int goalId, DateOnly? date)
+    {
+        var goal = await db.Goals.FirstOrDefaultAsync(
+            g => g.Id == goalId && g.UserId == CurrentUserId && g.Category == GoalCategory.BadHabit);
+
+        if (goal is null)
+        {
+            return NotFound();
+        }
+
+        var relapseDate = date ?? DateOnly.FromDateTime(DateTime.UtcNow);
+
+        db.ProgressEntries.Add(new ProgressEntry
+        {
+            GoalId = goal.Id,
+            Value = 0,
+            RecordedAt = DateTime.SpecifyKind(relapseDate.ToDateTime(TimeOnly.MinValue), DateTimeKind.Utc),
+            Note = "Relapse logged"
+        });
+
+        goal.StartDate = relapseDate;
+        goal.CurrentValue = 0;
 
         await db.SaveChangesAsync();
 

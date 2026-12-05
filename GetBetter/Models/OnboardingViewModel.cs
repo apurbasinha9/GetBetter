@@ -28,4 +28,7 @@ public class OnboardingGoalEntry
     public string? Name { get; set; }
     public string? Unit { get; set; }
     public decimal? TargetValue { get; set; }
+
+    public DateOnly? StartDate { get; set; }
+    public DateOnly? TargetDate { get; set; }
 }

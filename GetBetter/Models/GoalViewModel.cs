@@ -21,4 +21,10 @@ public class GoalViewModel
 
     [Range(0, double.MaxValue)]
     public decimal CurrentValue { get; set; }
+
+    [Display(Name = "Start date")]
+    public DateOnly? StartDate { get; set; }
+
+    [Display(Name = "Target date")]
+    public DateOnly? TargetDate { get; set; }
 }

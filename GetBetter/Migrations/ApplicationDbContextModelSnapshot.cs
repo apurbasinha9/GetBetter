@@ -111,6 +111,12 @@ namespace GetBetter.Migrations
                         .IsRequired()
                         .HasColumnType("text");
 
+                    b.Property<DateOnly?>("StartDate")
+                        .HasColumnType("date");
+
+                    b.Property<DateOnly?>("TargetDate")
+                        .HasColumnType("date");
+
                     b.Property<decimal>("TargetValue")
                         .HasPrecision(18, 2)
                         .HasColumnType("numeric(18,2)");

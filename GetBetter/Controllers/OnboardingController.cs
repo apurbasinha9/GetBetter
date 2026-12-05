@@ -108,6 +108,8 @@ public class OnboardingController(ApplicationDbContext db, UserManager<Applicati
                 Unit = string.IsNullOrWhiteSpace(entry.Unit) ? entry.DefaultUnit : entry.Unit,
                 TargetValue = entry.TargetValue.Value,
                 CurrentValue = 0,
+                StartDate = entry.StartDate ?? DateOnly.FromDateTime(DateTime.UtcNow),
+                TargetDate = entry.TargetDate,
                 CreatedAt = DateTime.UtcNow
             });
         }
