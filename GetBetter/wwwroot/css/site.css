@@ -310,3 +310,35 @@ a:hover {
 .form-floating > .form-control-plaintext:focus::placeholder, .form-floating > .form-control:focus::placeholder {
   text-align: start;
 }
+
+.icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2rem;
+  height: 2rem;
+  padding: 0;
+  border: none;
+  background: transparent;
+  color: var(--ink-muted);
+  border-radius: var(--radius-sm);
+}
+
+.icon-btn:hover {
+  color: var(--ink);
+  background-color: var(--page-sunk);
+}
+
+.edit-dialog {
+  background-color: var(--page);
+  color: var(--ink);
+  border: 1px solid var(--rule);
+  border-radius: var(--radius);
+  padding: 1.5rem;
+  width: 100%;
+  max-width: 420px;
+}
+
+.edit-dialog::backdrop {
+  background-color: rgba(0, 0, 0, 0.6);
+}
