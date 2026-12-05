@@ -243,30 +243,61 @@ public class GoalsController(ApplicationDbContext db, UserManager<ApplicationUse
         return RedirectToAction(nameof(Index), new { id = goalId });
     }
 
+    [HttpGet]
+    public async Task<IActionResult> EditDebtAccount(int id)
+    {
+        var account = await db.DebtAccounts
+            .Include(d => d.Goal)
+            .FirstOrDefaultAsync(d => d.Id == id && d.Goal.UserId == CurrentUserId && d.Goal.Category == GoalCategory.Debt);
+
+        if (account is null)
+        {
+            return NotFound();
+        }
+
+        var model = new DebtAccountViewModel
+        {
+            Id = account.Id,
+            GoalId = account.GoalId,
+            BankName = account.BankName,
+            Amount = account.Amount,
+            InterestRate = account.InterestRate
+        };
+
+        return View(model);
+    }
+
     [HttpPost]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> EditDebtAccount(int id, int goalId, string bankName, decimal amount, decimal? interestRate)
+    public async Task<IActionResult> EditDebtAccount(DebtAccountViewModel model)
     {
+        if (!ModelState.IsValid)
+        {
+            return View(model);
+        }
+
         var goal = await db.Goals
             .Include(g => g.DebtAccounts)
-            .FirstOrDefaultAsync(g => g.Id == goalId && g.UserId == CurrentUserId && g.Category == GoalCategory.Debt);
+            .FirstOrDefaultAsync(g => g.Id == model.GoalId && g.UserId == CurrentUserId && g.Category == GoalCategory.Debt);
 
         if (goal is null)
         {
             return NotFound();
         }
 
-        var account = goal.DebtAccounts.FirstOrDefault(d => d.Id == id);
-        if (account is not null && !string.IsNullOrWhiteSpace(bankName) && amount > 0)
+        var account = goal.DebtAccounts.FirstOrDefault(d => d.Id == model.Id);
+        if (account is null)
         {
-            account.BankName = bankName.Trim();
-            account.Amount = amount;
-            account.InterestRate = interestRate;
-
-            goal.CurrentValue = goal.DebtAccounts.Sum(d => d.Amount);
-            await db.SaveChangesAsync();
+            return NotFound();
         }
 
-        return RedirectToAction(nameof(Index), new { id = goalId });
+        account.BankName = model.BankName.Trim();
+        account.Amount = model.Amount;
+        account.InterestRate = model.InterestRate;
+
+        goal.CurrentValue = goal.DebtAccounts.Sum(d => d.Amount);
+        await db.SaveChangesAsync();
+
+        return RedirectToAction(nameof(Index), new { id = model.GoalId });
     }
 }

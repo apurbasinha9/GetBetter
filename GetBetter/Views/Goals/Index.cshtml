@@ -3,14 +3,7 @@
 @{
     ViewData["Title"] = "Your Goals";
     ViewData["FullWidth"] = true;
-
-    string[] canadianBanks =
-    [
-        "RBC Royal Bank", "TD Canada Trust", "Scotiabank", "BMO Bank of Montreal",
-        "CIBC", "National Bank of Canada", "Desjardins", "Tangerine",
-        "Simplii Financial", "EQ Bank", "HSBC Canada", "Laurentian Bank",
-        "ATB Financial", "Canadian Western Bank", "Other"
-    ];
+    var canadianBanks = CanadianBanks.All;
 }
 
 <div class="dashboard-shell d-flex flex-column flex-md-row">
@@ -116,44 +109,14 @@
                                 </div>
                                 <div class="d-flex align-items-center gap-3">
                                     <div class="ledger-figure debt fs-5">@account.Amount.ToString("C")</div>
+                                    <a asp-action="EditDebtAccount" asp-route-id="@account.Id" class="btn btn-sm btn-outline-secondary">Edit</a>
                                     <form asp-action="RemoveDebtAccount" method="post">
                                         <input type="hidden" name="goalId" value="@goal.Id"/>
                                         <input type="hidden" name="id" value="@account.Id"/>
-                                        <button type="submit" class="btn btn-sm btn-link text-decoration-none p-0" style="color: var(--debt);">Remove</button>
+                                        <button type="submit" class="btn btn-sm btn-outline-danger" onclick="return confirm('Delete this debt?');">Delete</button>
                                     </form>
                                 </div>
                             </div>
-                            <details class="mb-2">
-                                <summary class="small text-muted">Edit @account.BankName</summary>
-                                <form asp-action="EditDebtAccount" method="post" class="row g-2 align-items-end mt-2">
-                                    <input type="hidden" name="goalId" value="@goal.Id"/>
-                                    <input type="hidden" name="id" value="@account.Id"/>
-                                    <div class="col-12 col-sm-4">
-                                        <select name="bankName" class="form-select form-select-sm" required>
-                                            @foreach (var bank in canadianBanks)
-                                            {
-                                                if (bank == account.BankName)
-                                                {
-                                                    <option value="@bank" selected>@bank</option>
-                                                }
-                                                else
-                                                {
-                                                    <option value="@bank">@bank</option>
-                                                }
-                                            }
-                                        </select>
-                                    </div>
-                                    <div class="col-6 col-sm-3">
-                                        <input type="number" step="0.01" min="0.01" name="amount" class="form-control form-control-sm" value="@account.Amount" required/>
-                                    </div>
-                                    <div class="col-6 col-sm-3">
-                                        <input type="number" step="0.01" min="0" name="interestRate" class="form-control form-control-sm" value="@account.InterestRate"/>
-                                    </div>
-                                    <div class="col-12 col-sm-2">
-                                        <button type="submit" class="btn btn-sm btn-primary w-100">Save</button>
-                                    </div>
-                                </form>
-                            </details>
                         }
                     </div>
                 }
