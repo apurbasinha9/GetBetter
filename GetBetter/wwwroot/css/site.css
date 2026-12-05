@@ -194,7 +194,7 @@ a:hover {
   border-radius: var(--radius);
   box-shadow: var(--shadow-sm);
   overflow: hidden;
-  min-height: 65vh;
+  min-height: calc(100vh - 150px);
 }
 
 .dashboard-sidebar {

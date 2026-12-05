@@ -2,6 +2,7 @@
 @using GetBetter.Models.Domain
 @{
     ViewData["Title"] = "Your Goals";
+    ViewData["FullWidth"] = true;
 }
 
 <div class="dashboard-shell d-flex flex-column flex-md-row">
@@ -19,14 +20,11 @@
         {
             @foreach (var category in Model.AllGoals.GroupBy(g => g.Category))
             {
-                <div class="category-heading mt-3 mb-1">@category.Key.DisplayName()</div>
-                @foreach (var goal in category)
-                {
-                    var isActive = Model.SelectedGoal?.Id == goal.Id;
-                    <a asp-action="Index" asp-route-id="@goal.Id" class="goal-nav-link @(isActive ? "active" : "")">
-                        @goal.Name
-                    </a>
-                }
+                var firstGoal = category.First();
+                var isActive = Model.SelectedGoal?.Id == firstGoal.Id;
+                <a asp-action="Index" asp-route-id="@firstGoal.Id" class="goal-nav-link @(isActive ? "active" : "")">
+                    @category.Key.DisplayName()
+                </a>
             }
         }
     </div>
