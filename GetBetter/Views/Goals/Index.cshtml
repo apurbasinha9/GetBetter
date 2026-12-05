@@ -1,0 +1,55 @@
+@model IEnumerable<GetBetter.Models.Domain.Goal>
+@{
+    ViewData["Title"] = "Your Goals";
+}
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h1>@ViewData["Title"]</h1>
+    <a asp-action="Create" class="btn btn-primary">Add Goal</a>
+</div>
+
+@if (!Model.Any())
+{
+    <p>No goals yet. <a asp-action="Create">Create your first one</a>.</p>
+}
+else
+{
+    @foreach (var category in Model.GroupBy(g => g.Category))
+    {
+        <h4 class="mt-4">@category.Key</h4>
+        @foreach (var goal in category)
+        {
+            var percent = goal.TargetValue == 0
+                ? 0
+                : Math.Min(100, Math.Max(0, (double)(goal.CurrentValue / goal.TargetValue * 100)));
+
+            <div class="card mb-3">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between">
+                        <h5 class="card-title">@goal.Name</h5>
+                        <div>
+                            <a asp-action="Edit" asp-route-id="@goal.Id" class="btn btn-sm btn-outline-secondary">Edit</a>
+                            <form asp-action="Delete" asp-route-id="@goal.Id" method="post" class="d-inline">
+                                <button type="submit" class="btn btn-sm btn-outline-danger" onclick="return confirm('Delete this goal?');">Delete</button>
+                            </form>
+                        </div>
+                    </div>
+                    <p class="text-muted mb-1">@goal.CurrentValue @goal.Unit of @goal.TargetValue @goal.Unit</p>
+                    <div class="progress mb-3" style="height: 1.5rem;">
+                        <div class="progress-bar" role="progressbar" style="width: @percent.ToString("0.#")%;">
+                            @percent.ToString("0.#")%
+                        </div>
+                    </div>
+                    <form asp-action="LogProgress" method="post" class="row g-2 align-items-center">
+                        <input type="hidden" name="goalId" value="@goal.Id"/>
+                        <div class="col-auto">
+                            <input type="number" step="0.01" name="value" class="form-control form-control-sm" value="@goal.CurrentValue" required/>
+                        </div>
+                        <div class="col-auto">
+                            <button type="submit" class="btn btn-sm btn-success">Log progress</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        }
+    }
+}

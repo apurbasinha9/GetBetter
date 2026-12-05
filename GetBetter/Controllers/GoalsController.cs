@@ -1,0 +1,146 @@
+using GetBetter.Data;
+using GetBetter.Models;
+using GetBetter.Models.Domain;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
+
+namespace GetBetter.Controllers;
+
+[Authorize]
+public class GoalsController(ApplicationDbContext db, UserManager<ApplicationUser> userManager) : Controller
+{
+    private string CurrentUserId => userManager.GetUserId(User)!;
+
+    public async Task<IActionResult> Index()
+    {
+        var goals = await db.Goals
+            .Where(g => g.UserId == CurrentUserId)
+            .OrderBy(g => g.Category)
+            .ThenBy(g => g.Name)
+            .ToListAsync();
+
+        return View(goals);
+    }
+
+    [HttpGet]
+    public IActionResult Create()
+    {
+        return View(new GoalViewModel());
+    }
+
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> Create(GoalViewModel model)
+    {
+        if (!ModelState.IsValid)
+        {
+            return View(model);
+        }
+
+        var goal = new Goal
+        {
+            UserId = CurrentUserId,
+            Category = model.Category,
+            Name = model.Name,
+            Unit = model.Unit,
+            TargetValue = model.TargetValue,
+            CurrentValue = model.CurrentValue,
+            CreatedAt = DateTime.UtcNow
+        };
+
+        db.Goals.Add(goal);
+        await db.SaveChangesAsync();
+
+        return RedirectToAction(nameof(Index));
+    }
+
+    [HttpGet]
+    public async Task<IActionResult> Edit(int id)
+    {
+        var goal = await db.Goals.FirstOrDefaultAsync(g => g.Id == id && g.UserId == CurrentUserId);
+        if (goal is null)
+        {
+            return NotFound();
+        }
+
+        var model = new GoalViewModel
+        {
+            Id = goal.Id,
+            Category = goal.Category,
+            Name = goal.Name,
+            Unit = goal.Unit,
+            TargetValue = goal.TargetValue,
+            CurrentValue = goal.CurrentValue
+        };
+
+        return View(model);
+    }
+
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> Edit(GoalViewModel model)
+    {
+        if (!ModelState.IsValid)
+        {
+            return View(model);
+        }
+
+        var goal = await db.Goals.FirstOrDefaultAsync(g => g.Id == model.Id && g.UserId == CurrentUserId);
+        if (goal is null)
+        {
+            return NotFound();
+        }
+
+        goal.Category = model.Category;
+        goal.Name = model.Name;
+        goal.Unit = model.Unit;
+        goal.TargetValue = model.TargetValue;
+        goal.CurrentValue = model.CurrentValue;
+
+        await db.SaveChangesAsync();
+
+        return RedirectToAction(nameof(Index));
+    }
+
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> Delete(int id)
+    {
+        var goal = await db.Goals.FirstOrDefaultAsync(g => g.Id == id && g.UserId == CurrentUserId);
+        if (goal is null)
+        {
+            return NotFound();
+        }
+
+        db.Goals.Remove(goal);
+        await db.SaveChangesAsync();
+
+        return RedirectToAction(nameof(Index));
+    }
+
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> LogProgress(int goalId, decimal value, string? note)
+    {
+        var goal = await db.Goals.FirstOrDefaultAsync(g => g.Id == goalId && g.UserId == CurrentUserId);
+        if (goal is null)
+        {
+            return NotFound();
+        }
+
+        goal.CurrentValue = value;
+        db.ProgressEntries.Add(new ProgressEntry
+        {
+            GoalId = goal.Id,
+            Value = value,
+            RecordedAt = DateTime.UtcNow,
+            Note = note
+        });
+
+        await db.SaveChangesAsync();
+
+        return RedirectToAction(nameof(Index));
+    }
+}
