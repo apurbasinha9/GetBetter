@@ -10,44 +10,16 @@ namespace GetBetter.Controllers;
 [Authorize]
 public class OnboardingController(ApplicationDbContext db, UserManager<ApplicationUser> userManager) : Controller
 {
-    private static List<OnboardingGoalEntry> BuildDefaultEntries() =>
-    [
-        new()
-        {
-            Category = GoalCategory.Debt,
-            Prompt = "I have debt I want to pay off",
-            DefaultName = "Pay off debt",
-            DefaultUnit = "$"
-        },
-        new()
-        {
-            Category = GoalCategory.Savings,
-            Prompt = "I want to build up savings",
-            DefaultName = "Build savings",
-            DefaultUnit = "$"
-        },
-        new()
-        {
-            Category = GoalCategory.Investments,
-            Prompt = "I want to grow my investments",
-            DefaultName = "Grow investments",
-            DefaultUnit = "$"
-        },
-        new()
-        {
-            Category = GoalCategory.BadHabit,
-            Prompt = "I want to quit or cut down a bad habit",
-            DefaultName = "Break a bad habit",
-            DefaultUnit = "days clean"
-        },
-        new()
-        {
-            Category = GoalCategory.Gym,
-            Prompt = "I want to go to the gym regularly",
-            DefaultName = "Go to the gym",
-            DefaultUnit = "sessions"
-        }
-    ];
+    private const string SelectedCategoriesKey = "Onboarding.SelectedCategories";
+
+    private static readonly Dictionary<GoalCategory, (string Prompt, string DefaultName, string DefaultUnit)> CategoryInfo = new()
+    {
+        [GoalCategory.Debt] = ("I have debt I want to pay off", "Pay off debt", "$"),
+        [GoalCategory.Savings] = ("I want to build up savings", "Build savings", "$"),
+        [GoalCategory.Investments] = ("I want to grow my investments", "Grow investments", "$"),
+        [GoalCategory.BadHabit] = ("I want to quit or cut down a bad habit", "Break a bad habit", "days clean"),
+        [GoalCategory.Gym] = ("I want to go to the gym regularly", "Go to the gym", "sessions")
+    };
 
     [HttpGet]
     public async Task<IActionResult> Index()
@@ -58,12 +30,62 @@ public class OnboardingController(ApplicationDbContext db, UserManager<Applicati
             return RedirectToAction("Index", "Goals");
         }
 
-        return View(new OnboardingViewModel { Entries = BuildDefaultEntries() });
+        var model = new OnboardingChecklistViewModel
+        {
+            Options = CategoryInfo.Select(kvp => new OnboardingCategoryOption
+            {
+                Category = kvp.Key,
+                Prompt = kvp.Value.Prompt
+            }).ToList()
+        };
+
+        return View(model);
     }
 
     [HttpPost]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> Index(OnboardingViewModel model)
+    public async Task<IActionResult> Index(OnboardingChecklistViewModel model)
+    {
+        var selected = model.Options.Where(o => o.Selected).Select(o => (int)o.Category).ToList();
+
+        if (selected.Count == 0)
+        {
+            return await Skip();
+        }
+
+        TempData[SelectedCategoriesKey] = string.Join(',', selected);
+        return RedirectToAction(nameof(Details));
+    }
+
+    [HttpGet]
+    public IActionResult Details()
+    {
+        if (TempData[SelectedCategoriesKey] is not string raw || string.IsNullOrWhiteSpace(raw))
+        {
+            return RedirectToAction(nameof(Index));
+        }
+
+        TempData.Keep(SelectedCategoriesKey);
+
+        var categories = raw.Split(',', StringSplitOptions.RemoveEmptyEntries)
+            .Select(s => (GoalCategory)int.Parse(s));
+
+        var model = new OnboardingDetailsViewModel
+        {
+            Entries = categories.Select(c => new OnboardingGoalEntry
+            {
+                Category = c,
+                DefaultName = CategoryInfo[c].DefaultName,
+                DefaultUnit = CategoryInfo[c].DefaultUnit
+            }).ToList()
+        };
+
+        return View(model);
+    }
+
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> Details(OnboardingDetailsViewModel model)
     {
         var user = await userManager.GetUserAsync(User);
         if (user is null)
@@ -73,7 +95,7 @@ public class OnboardingController(ApplicationDbContext db, UserManager<Applicati
 
         foreach (var entry in model.Entries)
         {
-            if (!entry.Enabled || entry.TargetValue is not > 0)
+            if (entry.TargetValue is not > 0)
             {
                 continue;
             }

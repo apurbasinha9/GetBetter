@@ -1,0 +1,42 @@
+@model GetBetter.Models.OnboardingDetailsViewModel
+@{
+    ViewData["Title"] = "A few details";
+}
+
+<div class="mb-4">
+    <h1 class="h3 mb-1">A few details</h1>
+    <p class="text-muted">Set a target for each one. Leave the target blank to skip it for now - you can always add it later.</p>
+</div>
+
+<form asp-action="Details" method="post">
+    @for (var i = 0; i < Model.Entries.Count; i++)
+    {
+        <input type="hidden" asp-for="Entries[i].Category"/>
+        <input type="hidden" asp-for="Entries[i].DefaultName"/>
+        <input type="hidden" asp-for="Entries[i].DefaultUnit"/>
+
+        <div class="card mb-3">
+            <div class="card-body">
+                <h5 class="card-title mb-3">@Model.Entries[i].DefaultName</h5>
+                <div class="row g-2">
+                    <div class="col-12 col-sm-5">
+                        <label asp-for="Entries[i].Name" class="form-label small text-muted">Name</label>
+                        <input asp-for="Entries[i].Name" class="form-control form-control-sm" placeholder="@Model.Entries[i].DefaultName"/>
+                    </div>
+                    <div class="col-6 col-sm-3">
+                        <label asp-for="Entries[i].TargetValue" class="form-label small text-muted">Target</label>
+                        <input asp-for="Entries[i].TargetValue" class="form-control form-control-sm"/>
+                    </div>
+                    <div class="col-6 col-sm-4">
+                        <label asp-for="Entries[i].Unit" class="form-label small text-muted">Unit</label>
+                        <input asp-for="Entries[i].Unit" class="form-control form-control-sm" placeholder="@Model.Entries[i].DefaultUnit"/>
+                    </div>
+                </div>
+            </div>
+        </div>
+    }
+
+    <div class="d-flex gap-2">
+        <button type="submit" class="btn btn-primary">Save and continue</button>
+    </div>
+</form>

@@ -1,50 +1,29 @@
-@model GetBetter.Models.OnboardingViewModel
+@model GetBetter.Models.OnboardingChecklistViewModel
 @{
     ViewData["Title"] = "Let's set up your profile";
 }
 
 <div class="mb-4">
     <h1 class="h3 mb-1">What are you working on?</h1>
-    <p class="text-muted">Tick what applies to you and set a target. We'll turn each one into a goal you can track. You can always add or change goals later.</p>
+    <p class="text-muted">Tick what applies to you. We'll ask a couple quick details next.</p>
 </div>
 
 <form asp-action="Index" method="post">
-    @for (var i = 0; i < Model.Entries.Count; i++)
-    {
-        <input type="hidden" asp-for="Entries[i].Category"/>
-        <input type="hidden" asp-for="Entries[i].DefaultName"/>
-        <input type="hidden" asp-for="Entries[i].DefaultUnit"/>
-        <input type="hidden" asp-for="Entries[i].Prompt"/>
-
-        <div class="card mb-3">
-            <div class="card-body">
-                <div class="form-check mb-2">
-                    <input type="checkbox" class="form-check-input" asp-for="Entries[i].Enabled"/>
-                    <label class="form-check-label" asp-for="Entries[i].Enabled">@Model.Entries[i].Prompt</label>
+    <div class="card mb-3">
+        <div class="card-body">
+            @for (var i = 0; i < Model.Options.Count; i++)
+            {
+                <input type="hidden" asp-for="Options[i].Category"/>
+                <input type="hidden" asp-for="Options[i].Prompt"/>
+                <div class="form-check mb-3">
+                    <input type="checkbox" class="form-check-input" asp-for="Options[i].Selected"/>
+                    <label class="form-check-label" asp-for="Options[i].Selected">@Model.Options[i].Prompt</label>
                 </div>
-                <div class="row g-2">
-                    <div class="col-12 col-sm-5">
-                        <label asp-for="Entries[i].Name" class="form-label small text-muted">Name</label>
-                        <input asp-for="Entries[i].Name" class="form-control form-control-sm" placeholder="@Model.Entries[i].DefaultName"/>
-                    </div>
-                    <div class="col-6 col-sm-3">
-                        <label asp-for="Entries[i].TargetValue" class="form-label small text-muted">Target</label>
-                        <input asp-for="Entries[i].TargetValue" class="form-control form-control-sm"/>
-                    </div>
-                    <div class="col-6 col-sm-4">
-                        <label asp-for="Entries[i].Unit" class="form-label small text-muted">Unit</label>
-                        <input asp-for="Entries[i].Unit" class="form-control form-control-sm" placeholder="@Model.Entries[i].DefaultUnit"/>
-                    </div>
-                </div>
-            </div>
+            }
         </div>
-    }
+    </div>
 
     <div class="d-flex gap-2">
-        <button type="submit" class="btn btn-primary">Save and continue</button>
+        <button type="submit" class="btn btn-primary">Continue</button>
     </div>
-</form>
-
-<form asp-action="Skip" method="post" class="mt-2">
-    <button type="submit" class="btn btn-link text-muted px-0">Skip for now</button>
 </form>
