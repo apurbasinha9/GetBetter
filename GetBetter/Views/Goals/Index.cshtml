@@ -3,6 +3,14 @@
 @{
     ViewData["Title"] = "Your Goals";
     ViewData["FullWidth"] = true;
+
+    string[] canadianBanks =
+    [
+        "RBC Royal Bank", "TD Canada Trust", "Scotiabank", "BMO Bank of Montreal",
+        "CIBC", "National Bank of Canada", "Desjardins", "Tangerine",
+        "Simplii Financial", "EQ Bank", "HSBC Canada", "Laurentian Bank",
+        "ATB Financial", "Canadian Western Bank", "Other"
+    ];
 }
 
 <div class="dashboard-shell d-flex flex-column flex-md-row">
@@ -72,23 +80,13 @@
                     <input type="hidden" name="goalId" value="@goal.Id"/>
                     <div class="col-12 col-sm-4">
                         <label class="form-label small text-muted">Bank</label>
-                        <input type="text" name="bankName" class="form-control" list="canadianBanks" placeholder="e.g. RBC" required/>
-                        <datalist id="canadianBanks">
-                            <option value="RBC Royal Bank"/>
-                            <option value="TD Canada Trust"/>
-                            <option value="Scotiabank"/>
-                            <option value="BMO Bank of Montreal"/>
-                            <option value="CIBC"/>
-                            <option value="National Bank of Canada"/>
-                            <option value="Desjardins"/>
-                            <option value="Tangerine"/>
-                            <option value="Simplii Financial"/>
-                            <option value="EQ Bank"/>
-                            <option value="HSBC Canada"/>
-                            <option value="Laurentian Bank"/>
-                            <option value="ATB Financial"/>
-                            <option value="Canadian Western Bank"/>
-                        </datalist>
+                        <select name="bankName" class="form-select" required>
+                            <option value="" disabled selected>Select a bank</option>
+                            @foreach (var bank in canadianBanks)
+                            {
+                                <option value="@bank">@bank</option>
+                            }
+                        </select>
                     </div>
                     <div class="col-6 col-sm-3">
                         <label class="form-label small text-muted">Amount owed</label>
@@ -131,7 +129,19 @@
                                     <input type="hidden" name="goalId" value="@goal.Id"/>
                                     <input type="hidden" name="id" value="@account.Id"/>
                                     <div class="col-12 col-sm-4">
-                                        <input type="text" name="bankName" class="form-control form-control-sm" list="canadianBanks" value="@account.BankName" required/>
+                                        <select name="bankName" class="form-select form-select-sm" required>
+                                            @foreach (var bank in canadianBanks)
+                                            {
+                                                if (bank == account.BankName)
+                                                {
+                                                    <option value="@bank" selected>@bank</option>
+                                                }
+                                                else
+                                                {
+                                                    <option value="@bank">@bank</option>
+                                                }
+                                            }
+                                        </select>
                                     </div>
                                     <div class="col-6 col-sm-3">
                                         <input type="number" step="0.01" min="0.01" name="amount" class="form-control form-control-sm" value="@account.Amount" required/>
