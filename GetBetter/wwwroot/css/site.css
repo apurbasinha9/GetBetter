@@ -1,15 +1,15 @@
 :root {
-  --desk: #EEEBE1;
-  --page: #FBFAF5;
-  --page-sunk: #F3F1E9;
-  --ink: #1E2430;
-  --ink-muted: #74706B;
-  --ink-faint: #A5A099;
-  --rule: #DCD7C9;
-  --rule-strong: #C9C3B2;
+  --desk: #0A0C11;
+  --page: #12151C;
+  --page-sunk: #181C25;
+  --ink: #ECE9E1;
+  --ink-muted: #8B8F99;
+  --ink-faint: #5B616D;
+  --rule: #262B35;
+  --rule-strong: #353B48;
 
-  --debt: #8C3331;
-  --debt-soft: #F3E6E3;
+  --debt: #D1766C;
+  --debt-soft: rgba(209, 118, 108, 0.12);
 
   --radius-sm: 0.3rem;
   --radius: 0.5rem;
@@ -92,21 +92,25 @@ h1, h2, h3, h4, h5, h6 {
 .btn-primary {
   background-color: var(--ink);
   border-color: var(--ink);
+  color: var(--page);
 }
 
 .btn-primary:hover {
-  background-color: #000;
-  border-color: #000;
+  background-color: #fff;
+  border-color: #fff;
+  color: var(--page);
 }
 
 .btn-success {
   background-color: var(--ink);
   border-color: var(--ink);
+  color: var(--page);
 }
 
 .btn-success:hover {
-  background-color: #000;
-  border-color: #000;
+  background-color: #fff;
+  border-color: #fff;
+  color: var(--page);
 }
 
 .btn-outline-secondary {
@@ -132,7 +136,7 @@ h1, h2, h3, h4, h5, h6 {
 
 .btn-outline-danger {
   color: var(--debt);
-  border-color: #D9B8B6;
+  border-color: rgba(209, 118, 108, 0.4);
 }
 
 .btn-outline-danger:hover {
@@ -146,7 +150,7 @@ h1, h2, h3, h4, h5, h6 {
 }
 
 .btn:focus, .btn:active:focus, .btn-link.nav-link:focus, .form-control:focus, .form-check-input:focus, .form-select:focus {
-  box-shadow: 0 0 0 0.2rem rgba(30, 36, 48, 0.15);
+  box-shadow: 0 0 0 0.2rem rgba(236, 233, 225, 0.15);
 }
 
 .form-control, .form-select {
@@ -192,11 +196,9 @@ a:hover {
   text-decoration-color: var(--ink);
 }
 
-/* Dashboard shell: the ledger "page" */
+/* Dashboard shell: the ledger "page" - fills the viewport edge to edge */
 .dashboard-shell {
   background-color: var(--page);
-  border: 1px solid var(--rule);
-  border-radius: var(--radius);
   overflow: hidden;
   flex: 1 1 auto;
 }
@@ -243,14 +245,14 @@ a:hover {
 
 .goal-nav-link:hover {
   color: var(--ink) !important;
-  background-color: rgba(30, 36, 48, 0.04);
+  background-color: rgba(236, 233, 225, 0.06);
 }
 
 .goal-nav-link.active {
   border-left-color: var(--ink);
   color: var(--ink) !important;
   font-weight: 600;
-  background-color: rgba(30, 36, 48, 0.04);
+  background-color: rgba(236, 233, 225, 0.06);
 }
 
 /* Ledger rows: replace card-grid lists with ruled rows */

@@ -59,7 +59,7 @@
 @{
     var fullWidth = ViewData["FullWidth"] as bool? ?? false;
 }
-<div class="@(fullWidth ? "container-fluid px-3 px-md-4 py-3" : "container py-4") flex-grow-1 d-flex flex-column">
+<div class="@(fullWidth ? "" : "container py-4") flex-grow-1 d-flex flex-column">
     <main role="main" class="flex-grow-1 d-flex flex-column">
         @RenderBody()
     </main>
