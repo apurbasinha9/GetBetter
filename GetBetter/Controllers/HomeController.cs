@@ -20,7 +20,7 @@ public class HomeController(UserManager<ApplicationUser> userManager) : Controll
             return RedirectToAction("Index", "Goals");
         }
 
-        return RedirectToAction("Register", "Account");
+        return RedirectToAction("Login", "Account");
     }
 
     public IActionResult Privacy()
