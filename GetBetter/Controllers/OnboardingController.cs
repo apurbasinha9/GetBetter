@@ -10,8 +10,6 @@ namespace GetBetter.Controllers;
 [Authorize]
 public class OnboardingController(ApplicationDbContext db, UserManager<ApplicationUser> userManager) : Controller
 {
-    private const string SelectedCategoriesKey = "Onboarding.SelectedCategories";
-
     private static readonly Dictionary<GoalCategory, (string Prompt, string DefaultName, string DefaultUnit)> CategoryInfo = new()
     {
         [GoalCategory.Debt] = ("I have debt I want to pay off", "Pay off debt", "$"),
@@ -46,64 +44,25 @@ public class OnboardingController(ApplicationDbContext db, UserManager<Applicati
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Index(OnboardingChecklistViewModel model)
     {
-        var selected = model.Options.Where(o => o.Selected).Select(o => (int)o.Category).ToList();
-
-        if (selected.Count == 0)
-        {
-            return await Skip();
-        }
-
-        TempData[SelectedCategoriesKey] = string.Join(',', selected);
-        return RedirectToAction(nameof(Details));
-    }
-
-    [HttpGet]
-    public IActionResult Details()
-    {
-        if (TempData[SelectedCategoriesKey] is not string raw || string.IsNullOrWhiteSpace(raw))
-        {
-            return RedirectToAction(nameof(Index));
-        }
-
-        TempData.Keep(SelectedCategoriesKey);
-
-        var categories = raw.Split(',', StringSplitOptions.RemoveEmptyEntries)
-            .Select(s => (GoalCategory)int.Parse(s));
-
-        var model = new OnboardingDetailsViewModel
-        {
-            Entries = categories.Select(c => new OnboardingGoalEntry
-            {
-                Category = c,
-                DefaultName = CategoryInfo[c].DefaultName
-            }).ToList()
-        };
-
-        return View(model);
-    }
-
-    [HttpPost]
-    [ValidateAntiForgeryToken]
-    public async Task<IActionResult> Details(OnboardingDetailsViewModel model)
-    {
         var user = await userManager.GetUserAsync(User);
         if (user is null)
         {
             return Challenge();
         }
 
-        foreach (var entry in model.Entries)
+        var selected = model.Options.Where(o => o.Selected).Select(o => o.Category);
+
+        foreach (var category in selected)
         {
             db.Goals.Add(new Goal
             {
                 UserId = user.Id,
-                Category = entry.Category,
-                Name = CategoryInfo[entry.Category].DefaultName,
-                Unit = CategoryInfo[entry.Category].DefaultUnit,
+                Category = category,
+                Name = CategoryInfo[category].DefaultName,
+                Unit = CategoryInfo[category].DefaultUnit,
                 TargetValue = 0,
                 CurrentValue = 0,
                 StartDate = DateOnly.FromDateTime(DateTime.UtcNow),
-                TargetDate = entry.TargetDate,
                 CreatedAt = DateTime.UtcNow
             });
         }
@@ -111,22 +70,6 @@ public class OnboardingController(ApplicationDbContext db, UserManager<Applicati
         user.HasCompletedOnboarding = true;
         await userManager.UpdateAsync(user);
         await db.SaveChangesAsync();
-
-        return RedirectToAction("Index", "Goals");
-    }
-
-    [HttpPost]
-    [ValidateAntiForgeryToken]
-    public async Task<IActionResult> Skip()
-    {
-        var user = await userManager.GetUserAsync(User);
-        if (user is null)
-        {
-            return Challenge();
-        }
-
-        user.HasCompletedOnboarding = true;
-        await userManager.UpdateAsync(user);
 
         return RedirectToAction("Index", "Goals");
     }

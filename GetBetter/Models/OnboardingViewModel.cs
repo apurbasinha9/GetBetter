@@ -13,16 +13,3 @@ public class OnboardingCategoryOption
     public string Prompt { get; set; } = null!;
     public bool Selected { get; set; }
 }
-
-public class OnboardingDetailsViewModel
-{
-    public List<OnboardingGoalEntry> Entries { get; set; } = new();
-}
-
-public class OnboardingGoalEntry
-{
-    public GoalCategory Category { get; set; }
-    public string DefaultName { get; set; } = null!;
-
-    public DateOnly? TargetDate { get; set; }
-}
